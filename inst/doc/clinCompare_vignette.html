@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Siddharth Lokineni" />
+
+<meta name="date" content="2026-02-14" />
+
+<title>clinCompare: Dataset Comparison with CDISC Validation</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">clinCompare: Dataset Comparison with CDISC
+Validation</h1>
+<h4 class="author">Siddharth Lokineni</h4>
+<h4 class="date">2026-02-14</h4>
+
+
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p>clinCompare is an R package for comparing datasets at the dataset,
+variable, and observation level. For clinical trial data, an optional
+CDISC validation layer checks SDTM and ADaM conformance automatically.
+The package is designed for statistical programmers, data managers, and
+regulatory professionals who need to ensure data quality and compliance
+with industry standards.</p>
+<div id="key-features" class="section level3">
+<h3>Key Features</h3>
+<ul>
+<li>Compare dimensions, variable names, data types, and values in a
+single call</li>
+<li>Key-based row matching with auto-detected CDISC ID variables</li>
+<li>CDISC validation for 51 SDTM domains and 14 ADaM datasets</li>
+<li>Export results to HTML, plain text, or Excel</li>
+<li>Batch compare entire submissions across two directories</li>
+<li>Numeric tolerance for floating-point comparisons</li>
+</ul>
+</div>
+</div>
+<div id="getting-started" class="section level2">
+<h2>Getting Started</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(clinCompare)</span></code></pre></div>
+</div>
+<div id="basic-dataset-comparison" class="section level2">
+<h2>Basic Dataset Comparison</h2>
+<div id="comparing-two-data-frames" class="section level3">
+<h3>Comparing Two Data Frames</h3>
+<p>The <code>compare_datasets()</code> function gives a comprehensive
+overview: dimension checks, variable comparison, type mismatches, and
+row-level value differences.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>baseline <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">USUBJID =</span> <span class="fu">c</span>(<span class="st">&quot;SUBJ01&quot;</span>, <span class="st">&quot;SUBJ02&quot;</span>, <span class="st">&quot;SUBJ03&quot;</span>),</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">AGE     =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">52</span>, <span class="dv">38</span>),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">SEX     =</span> <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;M&quot;</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">RACE    =</span> <span class="fu">c</span>(<span class="st">&quot;WHITE&quot;</span>, <span class="st">&quot;WHITE&quot;</span>, <span class="st">&quot;ASIAN&quot;</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>updated <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">USUBJID =</span> <span class="fu">c</span>(<span class="st">&quot;SUBJ01&quot;</span>, <span class="st">&quot;SUBJ02&quot;</span>, <span class="st">&quot;SUBJ03&quot;</span>),</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>  <span class="at">AGE     =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">53</span>, <span class="dv">38</span>),</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="at">SEX     =</span> <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;F&quot;</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  <span class="at">RACE    =</span> <span class="fu">c</span>(<span class="st">&quot;WHITE&quot;</span>, <span class="st">&quot;WHITE&quot;</span>, <span class="st">&quot;ASIAN&quot;</span>),</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">compare_datasets</span>(baseline, updated)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a>result</span></code></pre></div>
+<pre><code>## 
+## ================================================== 
+##   clinCompare: Dataset Comparison
+## ================================================== 
+## 
+##   Status: DIFFERENCES FOUND
+## 
+##   Base dataset:    3 rows x 4 columns
+##   Compare dataset: 3 rows x 4 columns
+## 
+##   Shared columns:       4
+## 
+## -------------------------------------------------- 
+##   Value Comparison
+## -------------------------------------------------- 
+##   2 difference(s) found in 2 of 4 column(s)
+##   2 of 3 row(s) affected (66.7%)
+## 
+##   Per-Column Summary:
+##   Column               Type          Differences   Largest Diff
+##   ------------------------------------------------------------
+##   AGE                  numeric                 1              1
+##   SEX                  character               1              -
+## 
+##   Differences in &#39;AGE&#39; (showing 1 of 1):
+##  Row Base Compare Diff
+##  2   52   53      -1  
+## 
+##   Differences in &#39;SEX&#39; (showing 1 of 1):
+##  Row Base Compare
+##  3   M    F      
+## 
+## -------------------------------------------------- 
+##   Summary: 2 values differ in &#39;AGE&#39; and &#39;SEX&#39;, affecting 2 rows of 3. 
+## ================================================== 
+## 
+##   Try next:
+##     get_all_differences(result) : extract all diffs as a data frame
+##     export_report(result, &quot;report.html&quot;) : save as HTML report
+##     export_report(result, &quot;report.xlsx&quot;) : save as Excel workbook
+##     compare_datasets(df1, df2, tolerance = 1) : largest numeric diff is 1</code></pre>
+<p>The result is a structured list you can drill into
+programmatically:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Per-column difference counts</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>result<span class="sc">$</span>observation_comparison<span class="sc">$</span>discrepancies</span></code></pre></div>
+<pre><code>## USUBJID     AGE     SEX    RACE 
+##       0       1       1       0</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Row-level details for a specific variable</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>result<span class="sc">$</span>observation_comparison<span class="sc">$</span>details<span class="sc">$</span>SEX</span></code></pre></div>
+<pre><code>##   Row Value_in_df1 Value_in_df2
+## 1   3            M            F</code></pre>
+</div>
+<div id="comparing-variables" class="section level3">
+<h3>Comparing Variables</h3>
+<p>Use <code>compare_variables()</code> to focus on structural
+differences between two datasets – column names, data types, and
+variable ordering.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>df_a <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">USUBJID =</span> <span class="fu">c</span>(<span class="st">&quot;SUBJ01&quot;</span>, <span class="st">&quot;SUBJ02&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">AGE     =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">52</span>),</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">SEX     =</span> <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>),</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>)</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>df_b <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>  <span class="at">USUBJID =</span> <span class="fu">c</span>(<span class="st">&quot;SUBJ01&quot;</span>, <span class="st">&quot;SUBJ02&quot;</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>  <span class="at">AGE     =</span> <span class="fu">c</span>(<span class="dv">45</span><span class="dt">L</span>, <span class="dv">52</span><span class="dt">L</span>),</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>  <span class="at">WEIGHT  =</span> <span class="fu">c</span>(<span class="fl">75.5</span>, <span class="fl">80.2</span>),</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="fu">compare_variables</span>(df_a, df_b)</span></code></pre></div>
+<pre><code>## $discrepancies
+## [1] 2
+## 
+## $details
+## $details$common_columns
+## [1] &quot;USUBJID&quot; &quot;AGE&quot;    
+## 
+## $details$extra_in_df1
+## [1] &quot;SEX&quot;
+## 
+## $details$extra_in_df2
+## [1] &quot;WEIGHT&quot;
+## 
+## $details$data_type_comparisons
+## $details$data_type_comparisons[[1]]
+## $details$data_type_comparisons[[1]]$column
+## [1] &quot;USUBJID&quot;
+## 
+## $details$data_type_comparisons[[1]]$type_df1
+## [1] &quot;character&quot;
+## 
+## $details$data_type_comparisons[[1]]$type_df2
+## [1] &quot;character&quot;
+## 
+## 
+## $details$data_type_comparisons[[2]]
+## $details$data_type_comparisons[[2]]$column
+## [1] &quot;AGE&quot;
+## 
+## $details$data_type_comparisons[[2]]$type_df1
+## [1] &quot;numeric&quot;
+## 
+## $details$data_type_comparisons[[2]]$type_df2
+## [1] &quot;integer&quot;</code></pre>
+</div>
+<div id="comparing-observations" class="section level3">
+<h3>Comparing Observations</h3>
+<p>Use <code>compare_observations()</code> for row-by-row value
+comparison on common columns:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>df1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">ID    =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">SCORE =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">90</span>, <span class="dv">70</span>),</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>df2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">ID    =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>),</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="at">SCORE =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">95</span>, <span class="dv">70</span>),</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>)</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="fu">compare_observations</span>(df1, df2)</span></code></pre></div>
+<pre><code>## $discrepancies
+##    ID SCORE 
+##     0     1 
+## 
+## $details
+## $details$SCORE
+##   Row Value_in_df1 Value_in_df2
+## 1   2           90           95</code></pre>
+</div>
+</div>
+<div id="data-preparation" class="section level2">
+<h2>Data Preparation</h2>
+<div id="cleaning-data" class="section level3">
+<h3>Cleaning Data</h3>
+<p>Remove duplicates and standardize text case before comparing:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>messy <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">NAME  =</span> <span class="fu">c</span>(<span class="st">&quot;Alice&quot;</span>, <span class="st">&quot;alice&quot;</span>, <span class="st">&quot;Bob&quot;</span>, <span class="st">&quot;Bob&quot;</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">SCORE =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">85</span>, <span class="dv">85</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>)</span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="fu">clean_dataset</span>(messy, <span class="at">remove_duplicates =</span> <span class="cn">TRUE</span>, <span class="at">convert_to_case =</span> <span class="st">&quot;upper&quot;</span>)</span></code></pre></div>
+<pre><code>##    NAME SCORE
+## 1 ALICE   100
+## 2 ALICE   100
+## 3   BOB    85</code></pre>
+</div>
+<div id="sorting-and-filtering" class="section level3">
+<h3>Sorting and Filtering</h3>
+<p>Prepare two datasets identically before comparison:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>df_unsorted1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">REGION =</span> <span class="fu">c</span>(<span class="st">&quot;West&quot;</span>, <span class="st">&quot;East&quot;</span>, <span class="st">&quot;North&quot;</span>),</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">SALES  =</span> <span class="fu">c</span>(<span class="dv">150</span>, <span class="dv">200</span>, <span class="dv">180</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>)</span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>df_unsorted2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a>  <span class="at">REGION =</span> <span class="fu">c</span>(<span class="st">&quot;East&quot;</span>, <span class="st">&quot;North&quot;</span>, <span class="st">&quot;West&quot;</span>),</span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a>  <span class="at">SALES  =</span> <span class="fu">c</span>(<span class="dv">210</span>, <span class="dv">185</span>, <span class="dv">160</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a>)</span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>prepped <span class="ot">&lt;-</span> <span class="fu">prepare_datasets</span>(df_unsorted1, df_unsorted2, <span class="at">sort_columns =</span> <span class="st">&quot;REGION&quot;</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>prepped<span class="sc">$</span>df1</span></code></pre></div>
+<pre><code>##   REGION SALES
+## 1   East   200
+## 2  North   180
+## 3   West   150</code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>prepped<span class="sc">$</span>df2</span></code></pre></div>
+<pre><code>##   REGION SALES
+## 1   East   210
+## 2  North   185
+## 3   West   160</code></pre>
+</div>
+</div>
+<div id="group-wise-comparison" class="section level2">
+<h2>Group-Wise Comparison</h2>
+<p>Compare datasets within specific subgroups. Useful for multi-site or
+multi-arm studies:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>site_data_v1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>  <span class="at">SITEID =</span> <span class="fu">c</span>(<span class="st">&quot;SITE01&quot;</span>, <span class="st">&quot;SITE01&quot;</span>, <span class="st">&quot;SITE02&quot;</span>, <span class="st">&quot;SITE02&quot;</span>),</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="at">SUBJID =</span> <span class="fu">c</span>(<span class="st">&quot;S01&quot;</span>, <span class="st">&quot;S02&quot;</span>, <span class="st">&quot;S03&quot;</span>, <span class="st">&quot;S04&quot;</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>  <span class="at">AGE    =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">52</span>, <span class="dv">38</span>, <span class="dv">61</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>)</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>site_data_v2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="at">SITEID =</span> <span class="fu">c</span>(<span class="st">&quot;SITE01&quot;</span>, <span class="st">&quot;SITE01&quot;</span>, <span class="st">&quot;SITE02&quot;</span>, <span class="st">&quot;SITE02&quot;</span>),</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>  <span class="at">SUBJID =</span> <span class="fu">c</span>(<span class="st">&quot;S01&quot;</span>, <span class="st">&quot;S02&quot;</span>, <span class="st">&quot;S03&quot;</span>, <span class="st">&quot;S04&quot;</span>),</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>  <span class="at">AGE    =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">53</span>, <span class="dv">38</span>, <span class="dv">62</span>)</span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>)</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>by_site <span class="ot">&lt;-</span> <span class="fu">compare_by_group</span>(site_data_v1, site_data_v2, <span class="at">group_vars =</span> <span class="st">&quot;SITEID&quot;</span>)</span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="fu">names</span>(by_site)</span></code></pre></div>
+<pre><code>## [1] &quot;SITE01&quot; &quot;SITE02&quot;</code></pre>
+</div>
+<div id="cdisc-comparison" class="section level2">
+<h2>CDISC Comparison</h2>
+<div id="what-is-cdisc" class="section level3">
+<h3>What is CDISC?</h3>
+<p>CDISC (Clinical Data Interchange Standards Consortium) provides
+standardized formats for regulatory submissions:</p>
+<ul>
+<li><strong>SDTM</strong> (Study Data Tabulation Model): Raw data from
+clinical trials</li>
+<li><strong>ADaM</strong> (Analysis Data Model): Derived datasets used
+for statistical analysis</li>
+</ul>
+<p>CDISC validation ensures that datasets meet industry standards and
+regulatory requirements. For official CDISC standards documentation, see
+<a href="https://www.cdisc.org/standards" class="uri">https://www.cdisc.org/standards</a>.</p>
+</div>
+<div id="auto-detecting-cdisc-domains" class="section level3">
+<h3>Auto-Detecting CDISC Domains</h3>
+<p>clinCompare auto-detects the CDISC domain of a dataset using column
+matching, ADaM indicator columns, and filename hints:</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>dm_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>  <span class="at">STUDYID  =</span> <span class="fu">rep</span>(<span class="st">&quot;STUDY01&quot;</span>, <span class="dv">3</span>),</span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a>  <span class="at">USUBJID  =</span> <span class="fu">c</span>(<span class="st">&quot;SUBJ01&quot;</span>, <span class="st">&quot;SUBJ02&quot;</span>, <span class="st">&quot;SUBJ03&quot;</span>),</span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>  <span class="at">AGE      =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">62</span>, <span class="dv">51</span>),</span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="at">SEX      =</span> <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;M&quot;</span>),</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a>  <span class="at">RACE     =</span> <span class="fu">c</span>(<span class="st">&quot;WHITE&quot;</span>, <span class="st">&quot;BLACK&quot;</span>, <span class="st">&quot;ASIAN&quot;</span>),</span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a>  <span class="at">ARMCD    =</span> <span class="fu">c</span>(<span class="st">&quot;TRT&quot;</span>, <span class="st">&quot;PBO&quot;</span>, <span class="st">&quot;TRT&quot;</span>),</span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a>  <span class="at">ARM      =</span> <span class="fu">c</span>(<span class="st">&quot;Treatment&quot;</span>, <span class="st">&quot;Placebo&quot;</span>, <span class="st">&quot;Treatment&quot;</span>),</span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb20-10"><a href="#cb20-10" tabindex="-1"></a>)</span>
+<span id="cb20-11"><a href="#cb20-11" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" tabindex="-1"></a><span class="fu">detect_cdisc_domain</span>(dm_data)</span></code></pre></div>
+<pre><code>## Warning: Ambiguous domain detection: &#39;DM&#39; (58%) vs &#39;ADSL&#39; (56%). Specify
+## `domain` and `standard` explicitly for reliable results.</code></pre>
+<pre><code>## $standard
+## [1] &quot;SDTM&quot;
+## 
+## $domain
+## [1] &quot;DM&quot;
+## 
+## $confidence
+## [1] 0.5798462
+## 
+## $message
+## [1] &quot;SDTM domain &#39;DM&#39; detected with 58% confidence (38% required vars present, 100% of columns explained)&quot;</code></pre>
+</div>
+<div id="comparing-with-cdisc-validation" class="section level3">
+<h3>Comparing with CDISC Validation</h3>
+<p><code>cdisc_compare()</code> is the flagship function. It compares
+two datasets, auto-detects the CDISC domain and key variables, performs
+key-based row matching, and validates against CDISC standards – all in
+one call.</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a>dm_v1 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a>  <span class="at">STUDYID  =</span> <span class="fu">rep</span>(<span class="st">&quot;STUDY01&quot;</span>, <span class="dv">3</span>),</span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a>  <span class="at">USUBJID  =</span> <span class="fu">c</span>(<span class="st">&quot;SUBJ01&quot;</span>, <span class="st">&quot;SUBJ02&quot;</span>, <span class="st">&quot;SUBJ03&quot;</span>),</span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>  <span class="at">AGE      =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">62</span>, <span class="dv">51</span>),</span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>  <span class="at">SEX      =</span> <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;M&quot;</span>),</span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>  <span class="at">RACE     =</span> <span class="fu">c</span>(<span class="st">&quot;WHITE&quot;</span>, <span class="st">&quot;BLACK&quot;</span>, <span class="st">&quot;ASIAN&quot;</span>),</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>  <span class="at">ARMCD    =</span> <span class="fu">c</span>(<span class="st">&quot;TRT&quot;</span>, <span class="st">&quot;PBO&quot;</span>, <span class="st">&quot;TRT&quot;</span>),</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>  <span class="at">ARM      =</span> <span class="fu">c</span>(<span class="st">&quot;Treatment&quot;</span>, <span class="st">&quot;Placebo&quot;</span>, <span class="st">&quot;Treatment&quot;</span>),</span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a>  <span class="at">RFSTDTC  =</span> <span class="fu">c</span>(<span class="st">&quot;2024-01-15&quot;</span>, <span class="st">&quot;2024-01-16&quot;</span>, <span class="st">&quot;2024-01-17&quot;</span>),</span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a>)</span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a>dm_v2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a>  <span class="at">STUDYID  =</span> <span class="fu">rep</span>(<span class="st">&quot;STUDY01&quot;</span>, <span class="dv">3</span>),</span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a>  <span class="at">USUBJID  =</span> <span class="fu">c</span>(<span class="st">&quot;SUBJ01&quot;</span>, <span class="st">&quot;SUBJ02&quot;</span>, <span class="st">&quot;SUBJ03&quot;</span>),</span>
+<span id="cb23-16"><a href="#cb23-16" tabindex="-1"></a>  <span class="at">AGE      =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">62</span>, <span class="dv">52</span>),</span>
+<span id="cb23-17"><a href="#cb23-17" tabindex="-1"></a>  <span class="at">SEX      =</span> <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;F&quot;</span>, <span class="st">&quot;M&quot;</span>),</span>
+<span id="cb23-18"><a href="#cb23-18" tabindex="-1"></a>  <span class="at">RACE     =</span> <span class="fu">c</span>(<span class="st">&quot;WHITE&quot;</span>, <span class="st">&quot;BLACK&quot;</span>, <span class="st">&quot;ASIAN&quot;</span>),</span>
+<span id="cb23-19"><a href="#cb23-19" tabindex="-1"></a>  <span class="at">ARMCD    =</span> <span class="fu">c</span>(<span class="st">&quot;TRT&quot;</span>, <span class="st">&quot;PBO&quot;</span>, <span class="st">&quot;TRT&quot;</span>),</span>
+<span id="cb23-20"><a href="#cb23-20" tabindex="-1"></a>  <span class="at">ARM      =</span> <span class="fu">c</span>(<span class="st">&quot;Treatment&quot;</span>, <span class="st">&quot;Placebo&quot;</span>, <span class="st">&quot;Treatment&quot;</span>),</span>
+<span id="cb23-21"><a href="#cb23-21" tabindex="-1"></a>  <span class="at">RFSTDTC  =</span> <span class="fu">c</span>(<span class="st">&quot;2024-01-15&quot;</span>, <span class="st">&quot;2024-01-16&quot;</span>, <span class="st">&quot;2024-01-17&quot;</span>),</span>
+<span id="cb23-22"><a href="#cb23-22" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb23-23"><a href="#cb23-23" tabindex="-1"></a>)</span>
+<span id="cb23-24"><a href="#cb23-24" tabindex="-1"></a></span>
+<span id="cb23-25"><a href="#cb23-25" tabindex="-1"></a>cdisc_result <span class="ot">&lt;-</span> <span class="fu">cdisc_compare</span>(dm_v1, dm_v2, <span class="at">domain =</span> <span class="st">&quot;DM&quot;</span>, <span class="at">standard =</span> <span class="st">&quot;SDTM&quot;</span>)</span></code></pre></div>
+<pre><code>## ID variables auto-detected for SDTM DM: STUDYID, USUBJID</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a>cdisc_result</span></code></pre></div>
+<pre><code>## 
+## ================================================== 
+##   clinCompare: CDISC Comparison Results
+## ================================================== 
+## 
+##   Domain:              DM (SDTM)
+##   Base dataset:        3 rows x 8 columns
+##   Compare dataset:     3 rows x 8 columns
+##   Matching:            key-based (STUDYID, USUBJID)
+## 
+##   Differences:         0 attribute, 1 value
+## 
+## -------------------------------------------------- 
+##   Value Comparison
+## -------------------------------------------------- 
+##   1 difference(s) found in 1 of 6 column(s)
+##   1 of 3 row(s) affected (33.3%)
+## 
+##   Per-Column Summary:
+##   Column               Type          Differences   Largest Diff
+##   ------------------------------------------------------------
+##   AGE                  numeric                 1              1
+## 
+##   Differences in &#39;AGE&#39; (showing 1 of 1):
+##  STUDYID USUBJID Base Compare Diff
+##  STUDY01 SUBJ03  51   52      -1  
+## 
+##   CDISC Compliance:    FAIL (14 errors, 8 warnings)
+## ================================================== 
+## 
+##   Try next:
+##     get_all_differences(result) : extract all diffs as a data frame
+##     export_report(result, &quot;report.html&quot;) : save as HTML report
+##     export_report(result, &quot;report.xlsx&quot;) : save as Excel workbook
+##     print_cdisc_validation(result$cdisc_validation_df1) : base dataset issues
+##     print_cdisc_validation(result$cdisc_validation_df2) : compare dataset issues
+##     generate_cdisc_report(result) : full CDISC compliance report
+##     cdisc_compare(..., tolerance = 1) : largest numeric diff is 1</code></pre>
+</div>
+<div id="validating-a-single-dataset" class="section level3">
+<h3>Validating a Single Dataset</h3>
+<p>Use <code>validate_cdisc()</code> to check a dataset against CDISC
+standards without comparing it to another dataset:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a>validation <span class="ot">&lt;-</span> <span class="fu">validate_cdisc</span>(dm_v1, <span class="at">domain =</span> <span class="st">&quot;DM&quot;</span>, <span class="at">standard =</span> <span class="st">&quot;SDTM&quot;</span>)</span></code></pre></div>
+</div>
+<div id="extracting-all-differences" class="section level3">
+<h3>Extracting All Differences</h3>
+<p><code>get_all_differences()</code> returns every value-level
+difference as a single long-format data frame, making it easy to filter,
+count, or export:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a>diffs <span class="ot">&lt;-</span> <span class="fu">get_all_differences</span>(cdisc_result)</span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a>diffs</span></code></pre></div>
+<pre><code>##   STUDYID USUBJID Variable Base Compare Diff  PctDiff
+## 1 STUDY01  SUBJ03      AGE   51      52   -1 1.960784</code></pre>
+</div>
+</div>
+<div id="exporting-reports" class="section level2">
+<h2>Exporting Reports</h2>
+<p><code>export_report()</code> auto-detects the output format from the
+file extension:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="co"># HTML report</span></span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="fu">export_report</span>(cdisc_result, <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;dm_report.html&quot;</span>))</span></code></pre></div>
+<pre><code>## Report written to: /var/folders/40/7745jn2j13q9cnp73bsd5_dc0000gn/T//RtmppUVSRG/dm_report.html</code></pre>
+<div class="sourceCode" id="cb32"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" tabindex="-1"></a><span class="co"># Text report</span></span>
+<span id="cb32-2"><a href="#cb32-2" tabindex="-1"></a><span class="fu">export_report</span>(cdisc_result, <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;dm_report.txt&quot;</span>))</span></code></pre></div>
+<pre><code>## Report written to: /var/folders/40/7745jn2j13q9cnp73bsd5_dc0000gn/T//RtmppUVSRG/dm_report.txt</code></pre>
+<p>Excel export requires the <code>openxlsx</code> package:</p>
+<div class="sourceCode" id="cb34"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" tabindex="-1"></a><span class="co"># Excel workbook with Summary, Variable Diffs, Value Diffs, and CDISC tabs</span></span>
+<span id="cb34-2"><a href="#cb34-2" tabindex="-1"></a><span class="fu">export_report</span>(cdisc_result, <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;dm_report.xlsx&quot;</span>))</span></code></pre></div>
+</div>
+<div id="batch-comparing-a-submission" class="section level2">
+<h2>Batch Comparing a Submission</h2>
+<p><code>compare_submission()</code> scans two directories, matches
+files by name, and runs <code>cdisc_compare()</code> on every matched
+pair. Domain, standard, and key variables are all auto-detected per
+file.</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">compare_submission</span>(</span>
+<span id="cb35-2"><a href="#cb35-2" tabindex="-1"></a>  <span class="at">base_dir    =</span> <span class="st">&quot;submission_v1/&quot;</span>,</span>
+<span id="cb35-3"><a href="#cb35-3" tabindex="-1"></a>  <span class="at">compare_dir =</span> <span class="st">&quot;submission_v2/&quot;</span>,</span>
+<span id="cb35-4"><a href="#cb35-4" tabindex="-1"></a>  <span class="at">output_file =</span> <span class="st">&quot;submission_diff.xlsx&quot;</span></span>
+<span id="cb35-5"><a href="#cb35-5" tabindex="-1"></a>)</span></code></pre></div>
+</div>
+<div id="cdisc-coverage" class="section level2">
+<h2>CDISC Coverage</h2>
+<p>clinCompare ships with hand-curated metadata for <strong>51 SDTM
+domains</strong> (IG 3.4, with 3.3 support) and <strong>14 ADaM
+datasets</strong> (IG 1.3, with 1.2/1.1 provenance tracking).</p>
+<p><strong>SDTM domains:</strong> AE, AG, BE, BS, CE, CM, CO, CP, DA,
+DD, DM, DS, DV, EC, EG, EX, FA, GF, HO, IE, IS, LB, MB, MH, MI, ML, MS,
+PC, PE, PP, PR, QS, RELREC, RS, SC, SE, SM, SS, SU, SUPPQUAL, SV, TA,
+TD, TE, TI, TM, TR, TS, TU, TV, VS.</p>
+<p><strong>ADaM datasets:</strong> ADAE, ADCM, ADEG, ADEFF, ADEX, ADLB,
+ADMH, ADPC, ADPP, ADRS, ADSL, ADTR, ADTTE, ADVS.</p>
+<p><strong>Disclaimer:</strong> clinCompare is a quality-assurance and
+exploratory analysis tool. It is not a substitute for official CDISC
+compliance validation software (e.g., Pinnacle 21). For regulatory
+submissions, always cross-reference with your organization’s validated
+tools.</p>
+</div>
+<div id="summary" class="section level2">
+<h2>Summary</h2>
+<p>clinCompare provides a complete workflow for dataset comparison in
+clinical trials: compare any two data frames with
+<code>compare_datasets()</code>, add CDISC validation with
+<code>cdisc_compare()</code>, batch process entire submissions with
+<code>compare_submission()</code>, and export results to HTML, text, or
+Excel with <code>export_report()</code>.</p>
+<p>For more information and additional examples, visit the <a href="https://github.com/siddharthlokineni/clinCompare">GitHub
+repository</a>.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
